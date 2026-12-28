@@ -113,15 +113,22 @@ body.th-bayfront #btnNext{background:#F58220;border-color:#F58220;color:#1a1a1a}
 body.th-bayfront .out.active{background:#fff1e3;box-shadow:inset 3px 0 0 #F58220}
 body.th-bayfront .chip.on{border-color:#00808A;background:#e6f6f7}
 body.th-bayfront :focus-visible{outline:2px solid #00A3AD;outline-offset:1px}
+body.th-tampa{--navy:#2b2723;--navy2:#3d3833;--sagel:#C8102E;--blue:#A50D24;--bluebg:#fbecee}
+body.th-tampa header{background:linear-gradient(90deg,#2b2723 0%,#2b2723 65%,#4a3f36 100%);border-bottom:3px solid #C8102E}
+body.th-tampa button.ghost,body.th-tampa .themesel{border-color:#6b6058}
+body.th-tampa #btnNext{background:#FF7900;border-color:#FF7900;color:#1a1a1a}body.th-tampa #btnNext kbd{border-color:#b85500}
+body.th-tampa .out.active{background:#fff1e3;box-shadow:inset 3px 0 0 #FF7900}
+body.th-tampa .chip.on{border-color:#A50D24;background:#fbecee}
+body.th-tampa :focus-visible{outline:2px solid #C8102E;outline-offset:1px}
 .unvbar{background:#eef3f8;border:1px solid #c9d6e4;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:13px}
 .pill.info{background:#ebf2f9;color:#2c3e52}
 </style>
 </head>
 <body>
 <header>
-  <h1>BW Parser <small>v0.3 · account application prep · works with FBSi</small></h1>
+  <h1>BW Parser <small>v0.3 · works with FBSi</small></h1>
   <button class="firm" id="btnFirm" title="Set the firm name shown here (saved in this browser)">Prepared for: set firm name</button>
-  <select id="themeSel" class="themesel" title="Color theme (saved in this browser only)"><option value="slate">Theme: Slate</option><option value="bayfront">Theme: Miami</option><option value="custom">Theme: Custom…</option></select>
+  <select id="themeSel" class="themesel" title="Color theme (saved in this browser only)"><option value="slate">Theme: Slate</option><option value="bayfront">Theme: Miami</option><option value="tampa">Theme: Tampa</option><option value="custom">Theme: Custom…</option></select>
   <span class="shield" title="A Content-Security-Policy in this file blocks every network request. Nothing you load leaves this browser.">🔒 Offline only</span>
   <span class="sp"></span>
   <button class="ghost" id="btnDemo">▶ Try the demo</button>
@@ -958,7 +965,7 @@ $('#btnDemo').onclick=loadDemo;
 $('#btnClear').onclick=clearMemory;
 $('#btnFirm').onclick=()=>{const v=prompt('Firm name to show in the header (saved in this browser only):',CFG.firm||'');if(v===null)return;CFG.firm=v.trim().slice(0,60);saveCfg();render();};
 $('#themeSel').onchange=e=>{let v=e.target.value;if(v==='custom'){const c=prompt('Header color as a hex code, e.g. #1F3A5F:',CFG.color||'');if(c===null||!/^#[0-9a-f]{6}$/i.test(c.trim())){applyTheme();return;}CFG.color=c.trim();}CFG.theme=v;saveCfg();applyTheme();};
-function applyTheme(){const t=CFG.theme||(CFG.color?'custom':'slate');document.body.classList.toggle('th-bayfront',t==='bayfront');const sel=$('#themeSel');if(sel)sel.value=t;const r=document.documentElement.style;if(t==='custom'&&CFG.color){r.setProperty('--navy',CFG.color);r.setProperty('--navy2','color-mix(in srgb, '+CFG.color+' 82%, white)');}else{r.removeProperty('--navy');r.removeProperty('--navy2');}}
+function applyTheme(){const t=CFG.theme||(CFG.color?'custom':'slate');document.body.classList.toggle('th-bayfront',t==='bayfront');document.body.classList.toggle('th-tampa',t==='tampa');const sel=$('#themeSel');if(sel)sel.value=t;const r=document.documentElement.style;if(t==='custom'&&CFG.color){r.setProperty('--navy',CFG.color);r.setProperty('--navy2','color-mix(in srgb, '+CFG.color+' 82%, white)');}else{r.removeProperty('--navy');r.removeProperty('--navy2');}}
 applyTheme();
 $('#btnMask').onclick=()=>{S.mask=!S.mask;render();};
 $('#btnDiag').onclick=openDiag;
