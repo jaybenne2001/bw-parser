@@ -965,6 +965,11 @@ $('#btnDemo').onclick=loadDemo;
 $('#btnClear').onclick=clearMemory;
 $('#btnFirm').onclick=()=>{const v=prompt('Firm name to show in the header (saved in this browser only):',CFG.firm||'');if(v===null)return;CFG.firm=v.trim().slice(0,60);saveCfg();render();};
 $('#themeSel').onchange=e=>{let v=e.target.value;if(v==='custom'){const c=prompt('Header color as a hex code, e.g. #1F3A5F:',CFG.color||'');if(c===null||!/^#[0-9a-f]{6}$/i.test(c.trim())){applyTheme();return;}CFG.color=c.trim();}CFG.theme=v;saveCfg();applyTheme();};
+(function setupFromLink(){try{const q=new URLSearchParams(location.search);let ch=false;
+ const f=q.get('firm');if(f){CFG.firm=f.trim().slice(0,60);ch=true;}
+ const c=q.get('color');if(c&&/^#?[0-9a-f]{6}$/i.test(c.trim())){CFG.color=(c.trim()[0]==='#'?'':'#')+c.trim();CFG.theme='custom';ch=true;}
+ const t=q.get('theme');if(t&&['slate','bayfront','tampa','custom'].includes(t)){CFG.theme=t;ch=true;}
+ if(ch){saveCfg();history.replaceState(null,'',location.pathname);setTimeout(()=>toast('Setup applied and saved on this computer'),300);}}catch(e){}})();
 function applyTheme(){const t=CFG.theme||(CFG.color?'custom':'slate');document.body.classList.toggle('th-bayfront',t==='bayfront');document.body.classList.toggle('th-tampa',t==='tampa');const sel=$('#themeSel');if(sel)sel.value=t;const r=document.documentElement.style;if(t==='custom'&&CFG.color){r.setProperty('--navy',CFG.color);r.setProperty('--navy2','color-mix(in srgb, '+CFG.color+' 82%, white)');}else{r.removeProperty('--navy');r.removeProperty('--navy2');}}
 applyTheme();
 $('#btnMask').onclick=()=>{S.mask=!S.mask;render();};
