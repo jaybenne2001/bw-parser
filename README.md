@@ -9,7 +9,7 @@ Offline helper that turns fillable NFS brokerage account applications into FBSi-
 - Reads Fidelity's encrypted fillable forms; the standard NFS Brokerage Account Application (1.866616) is pre-mapped.
 - **Checks:** ~30 configurable NIGO rules (CIP, FINRA 4512/3210/2090) and a required-fields list, set under **Rules**.
 - **Codes:** 214 translations — NFS registration/account-type codes from published NFS data-feed documentation; other FBSi codes are marked *Suggested* and summarized in one banner until verified. Paste or copy them via Excel.
-- **Look:** theme picker (Slate default · Bayfront · custom color) and a "Prepared for" firm name — both saved only in your browser.
+- **Look:** theme picker (Slate default · Miami · custom color) and a "Prepared for" firm name — both saved only in your browser.
 - **Support:** Diagnostics lists the PDF's structure and each flag's reason type, never client values.
 - Click **Try the demo** to see it work on fake data. `samples/` holds fake-data test PDFs.
 - To use it fully offline: open the page, then save it (Ctrl+S, "Webpage, Single File" or "Complete") and open the saved file.
