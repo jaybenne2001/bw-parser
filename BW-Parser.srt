@@ -1,0 +1,41 @@
+1
+00:00:00,600 --> 00:00:03,800
+Twenty account applications. Every day.
+
+2
+00:00:04,150 --> 00:00:08,550
+The client already typed it.
+Why type it again?
+
+3
+00:00:09,100 --> 00:00:13,850
+BW Parser reads the form
+and flags problems.
+
+4
+00:00:14,100 --> 00:00:17,630
+Two beneficiaries.
+Sixty percent and thirty percent.
+
+5
+00:00:17,950 --> 00:00:21,750
+Ten percent is missing.
+Ask the applicant.
+
+6
+00:00:22,150 --> 00:00:26,050
+Check the source, review the codes
+and copy each verified value.
+
+7
+00:00:26,350 --> 00:00:29,900
+You control what goes into FBSI.
+
+8
+00:00:30,150 --> 00:00:33,900
+What if you saved five minutes per form?
+
+9
+00:00:34,150 --> 00:00:39,300
+At twenty applications a day,
+that's an hour and forty minutes back.
