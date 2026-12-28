@@ -546,7 +546,7 @@ function buildRows(r){
   if(!p){add(label,'',st('date'),'Could not read date “'+(o.sens&&S.mask?'•••':raw)+'”',{sens:o.sens});return null;}
   let s='ok',m=o.note||'MMDDYYYY';
   if(o.minAge&&on('min_age')){const a=ageOf(p.date);m+=' · age '+a;if(a<rule('min_age').p){s=st('min_age');m='Age '+a+' — under '+rule('min_age').p;}}
-  if(o.exp&&on('id_expired')&&p.date<new Date()){s=st('id_expired');m='This ID expired — NIGO. Ask for an unexpired ID.';}
+  if(o.exp&&on('id_expired')&&p.date.getTime()<new Date().setHours(0,0,0,0)){s=st('id_expired');m='This ID expired — NIGO. Ask for an unexpired ID.';}
   if(o.issue&&on('id_future')&&p.date>new Date()){s=st('id_future');m='Issue date is in the future';}
   add(label,p.s,s,m,{sens:o.sens});return p;};
  const phone=(role,label)=>{const raw=r[role];if(!raw){missing(role,label);return;}
@@ -666,9 +666,16 @@ function buildRows(r){
  code('objective','Investment objective');
  if(r.__rank_objective)rows[rows.length-1].msg+=(rows[rows.length-1].msg?' · ':'')+'ranked: '+r.__rank_objective;
  code('risk','Risk tolerance');code('horizon','Time horizon');
- code('income','Annual income');if(r.income_amt)add('Annual income $',digits(r.income_amt),'ok');
- code('net_worth','Net worth');if(r.net_worth_amt)add('Net worth $',digits(r.net_worth_amt),'ok');
- code('liquid_nw','Liquid / investable assets');if(r.liquid_amt)add('Liquid assets $',digits(r.liquid_amt),'ok');
+ const amount=(key,label)=>{
+  if(r[key]==null||r[key]==='')return;
+  const raw=String(r[key]).trim();
+  const match=/^\$?\s*(\d{1,3}(?:,\d{3})+|\d+)(?:\.00?)?$/.exec(raw);
+  if(!match){add(label,'','err','Check the original amount. Expected whole dollars with optional zero cents.');return;}
+  add(label,match[1].replace(/,/g,''),'ok');
+ };
+ code('income','Annual income');amount('income_amt','Annual income $');
+ code('net_worth','Net worth');amount('net_worth_amt','Net worth $');
+ code('liquid_nw','Liquid / investable assets');amount('liquid_amt','Liquid assets $');
  ['tax_bracket','knowledge','annual_exp','special_exp','special_timeframe','funding_source'].forEach(k=>{if(r[k]||isReq(k))code(k,ROLE[k].label);});
 
  // ---- Trusted contact
@@ -735,6 +742,7 @@ function renderQueue(){
   return '<span class="chip'+(i===S.cur?' on':'')+'" data-i="'+i+'"><span class="nm" title="'+esc(d.name)+'">'+esc(d.name)+'</span>'+badges+'<button class="x" data-rm="'+i+'" title="Remove from memory">×</button></span>';}).join('');
 }
 function renderWork(){
+ S.rows=[];$('#copyFailure')?.remove();
  const m=$('#main');const d=curDoc();$('#footer').hidden=true;
  if(!d){m.innerHTML=`<div class="empty-state"><h2>Turn account applications into FBSi-ready entries</h2>
  <p>Load fillable application PDFs. This page reads the form fields (including Fidelity's encrypted forms), formats them the way FBSi expects, flags NIGO problems before they happen, and lets you copy each value with one keystroke. Everything runs inside this browser — it makes no network connections.</p>
@@ -916,31 +924,46 @@ async function copyText(t){
 function nextIndex(from,dir){let i=from;for(let k=0;k<S.rows.length;k++){i+=dir;if(i<0||i>=S.rows.length)return -1;if(S.rows[i].value)return i;}return -1;}
 async function copyRow(i){
  const row=S.rows[i];if(!row||!row.value)return;
- const ok=await copyText(row.value);S.cursor=i;
+ const rows=S.rows;
+ const ok=await copyText(row.value);
+ if(rows!==S.rows||S.tab!=='work')return;
+ $('#copyFailure')?.remove();
+ if(!ok){
+  const box=document.createElement('div'),retry=document.createElement('button');
+  box.id='copyFailure';box.setAttribute('role','alert');
+  box.textContent='Copy failed for '+row.label.trim()+'. ';
+  retry.textContent='Retry';retry.onclick=()=>copyRow(i);
+  box.appendChild(retry);$('#footer').prepend(box);return;
+ }
+ S.cursor=i;
  document.querySelectorAll('.out').forEach(e=>e.classList.toggle('active',+e.dataset.row===i));
  const el=document.querySelector('.out[data-row="'+i+'"]');if(el){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),350);el.scrollIntoView({block:'nearest'});}
- toast(ok?'Copied '+row.label.trim()+(row.status==='err'?' — has a NIGO flag':''):'Copy failed — select the text manually');updateNextInfo();
+ toast('Copied '+row.label.trim()+(row.status==='err'?' — has a NIGO flag':''));updateNextInfo();
 }
 function step(dir){if(S.tab!=='work'||!S.rows.length)return;const n=nextIndex(S.cursor,dir);if(n<0){toast(dir>0?'That was the last value':'Already at the first value');return;}copyRow(n);}
 function selectDoc(i){if(i<0||i>=S.docs.length)return;S.cur=i;S.cursor=-1;render();}
 
 // ---------- loading ----------
+let importGeneration=0;
 async function addFiles(files){
+ const generation=importGeneration;
  const list=[...files].filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');
  if(!list.length){toast('Only PDF files can be loaded');return;}
  toast('Reading '+list.length+' PDF'+(list.length>1?'s':'')+'…');
  const start=S.docs.length;
- for(const f of list){const d=await readPdf(new Uint8Array(await f.arrayBuffer()),f.name);S.docs.push(d);}
+ for(const f of list){const d=await readPdf(new Uint8Array(await f.arrayBuffer()),f.name);if(generation!==importGeneration)return;S.docs.push(d);}
  if(S.cur<0)S.cur=start;
  S.tab='work';S.cursor=-1;render();toast('Loaded '+list.length+' application'+(list.length>1?'s':''));
 }
 async function loadDemo(){
+ const generation=importGeneration;
  const bin=atob(DEMO_B64);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
  const d=await readPdf(bytes,'SAMPLE – NFS-style joint application (fake data).pdf');
+ if(generation!==importGeneration)return;
  S.docs.push(d);S.cur=S.docs.length-1;S.tab='work';S.cursor=-1;render();
  toast('Demo loaded — encrypted NFS-style form, fake data, a few deliberate problems');
 }
-function clearMemory(){S.docs=[];S.cur=-1;S.rows=[];S.cursor=-1;copyText(' ');render();toast('Client data cleared from memory');}
+function clearMemory(){importGeneration++;S.docs=[];S.cur=-1;S.rows=[];S.cursor=-1;copyText(' ');render();toast('Client data cleared from memory');}
 
 // ---------- diagnostics (no client values) ----------
 function diagReport(withNames){
@@ -987,11 +1010,11 @@ applyTheme();
 $('#btnMask').onclick=()=>{S.mask=!S.mask;render();};
 $('#btnDiag').onclick=openDiag;
 $('#modal').onclick=e=>{if(e.target.id==='modal')closeModal();};
-$('#queue').onclick=e=>{const rm=e.target.closest('[data-rm]');if(rm){S.docs.splice(+rm.dataset.rm,1);if(S.cur>=S.docs.length)S.cur=S.docs.length-1;S.cursor=-1;render();return;}const c=e.target.closest('.chip');if(c)selectDoc(+c.dataset.i);};
+$('#queue').onclick=e=>{const rm=e.target.closest('[data-rm]');if(rm){const index=+rm.dataset.rm;S.docs.splice(index,1);if(index<S.cur)S.cur--;if(S.cur>=S.docs.length)S.cur=S.docs.length-1;S.cursor=-1;render();return;}const c=e.target.closest('.chip');if(c)selectDoc(+c.dataset.i);};
 $('#main').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copyRow(+b.dataset.copy);});
 $('#btnNext').onclick=()=>step(1);$('#btnPrev').onclick=()=>step(-1);
 $('#btnNextFile').onclick=()=>selectDoc(S.cur+1);$('#btnPrevFile').onclick=()=>selectDoc(S.cur-1);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(!e.altKey)return;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();if(!e.altKey||$('#modal').classList.contains('on'))return;
  if(e.code==='KeyN'){e.preventDefault();step(1);}else if(e.code==='KeyP'){e.preventDefault();step(-1);}
  else if(e.code==='BracketRight'){e.preventDefault();selectDoc(S.cur+1);}else if(e.code==='BracketLeft'){e.preventDefault();selectDoc(S.cur-1);}});
 let dragN=0;
@@ -1000,7 +1023,7 @@ window.addEventListener('dragleave',e=>{dragN--;if(dragN<=0){dragN=0;$('#drop').
 window.addEventListener('dragover',e=>e.preventDefault());
 window.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drop').classList.remove('on');if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files);});
 
-window.__fbsi={S,CFG:()=>CFG,buildRows,roleValues,diagReport,loadDemo,readPdf,addBytes:async(b,n)=>{const d=await readPdf(b,n);S.docs.push(d);if(S.cur<0)S.cur=0;render();return d;}};
+window.__fbsi={S,CFG:()=>CFG,buildRows,roleValues,diagReport,loadDemo,readPdf,addBytes:async(b,n)=>{const generation=importGeneration;const d=await readPdf(b,n);if(generation!==importGeneration)return;S.docs.push(d);if(S.cur<0)S.cur=0;render();return d;}};
 render();
 
 </script>
