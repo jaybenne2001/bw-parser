@@ -120,6 +120,18 @@ body.th-tampa #btnNext{background:#FF7900;border-color:#FF7900;color:#1a1a1a}bod
 body.th-tampa .out.active{background:#fff1e3;box-shadow:inset 3px 0 0 #FF7900}
 body.th-tampa .chip.on{border-color:#A50D24;background:#fbecee}
 body.th-tampa :focus-visible{outline:2px solid #C8102E;outline-offset:1px}
+body.th-dark{--navy:#14161f;--navy2:#1a1d27;--sagel:#60a5fa;--blue:#4f7cff;--bluebg:#1c2333;--line:#2a2d3a;--text:#e2e4e9;--muted:#8b93a1;--card:#1a1d27;--okbg:#14301f;--warnbg:#33290f;--errbg:#3a1717;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;background:#0f1117!important;color:#e2e4e9}
+body.th-dark header{border-bottom:1px solid #2a2d3a}body.th-dark nav{border-bottom:1px solid #2a2d3a}
+body.th-dark #queue,body.th-dark footer,body.th-dark .step,body.th-dark .chip,body.th-dark .modal .box,body.th-dark textarea{background:#14161f;border-color:#2a2d3a;color:#e2e4e9}
+body.th-dark .out{border-top-color:#232633}body.th-dark .out .lab,body.th-dark .src .v{color:#e2e4e9}
+body.th-dark .out .val,body.th-dark kbd{background:#0f1117;border-color:#2a2d3a;color:#e2e4e9}
+body.th-dark .out.active{background:#1f2a40;box-shadow:inset 3px 0 0 #60a5fa}body.th-dark .out.flash{background:#14301f}
+body.th-dark main button:not(.primary),body.th-dark footer button:not(.primary),body.th-dark .modal button:not(.primary){background:#1f2230;color:#e2e4e9;border-color:#2a2d3a}body.th-dark #btnNext kbd{background:#e2e4e9!important;color:#14161f;border-color:#8b93a1}
+body.th-dark select,body.th-dark input[type=text]{background:#0f1117;color:#e2e4e9;border-color:#2a2d3a}
+body.th-dark th{background:#14161f;color:#8b93a1}body.th-dark td,body.th-dark th{border-bottom-color:#232633}
+body.th-dark .callout.info,body.th-dark .unvbar{background:#1c2333;border-color:#2f3b55;color:#e2e4e9}body.th-dark .callout.warn{background:#33290f;border-color:#5c4a17}body.th-dark .callout.err{background:#3a1717;border-color:#6b2424}
+body.th-dark .tag{background:#232633;color:#c3c8d2}body.th-dark a{color:#60a5fa}body.th-dark .dot.blank{background:#3a3e4c}
+body.th-dark .empty-state p,body.th-dark .muted{color:#8b93a1}
 .unvbar{background:#eef3f8;border:1px solid #c9d6e4;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:13px}
 .pill.info{background:#ebf2f9;color:#2c3e52}
 </style>
@@ -128,7 +140,7 @@ body.th-tampa :focus-visible{outline:2px solid #C8102E;outline-offset:1px}
 <header>
   <h1>BW Parser <small>v0.3 · works with FBSi</small></h1>
   <button class="firm" id="btnFirm" title="Set the firm name shown here (saved in this browser)">Prepared for: set firm name</button>
-  <select id="themeSel" class="themesel" title="Color theme (saved in this browser only)"><option value="slate">Theme: Slate</option><option value="bayfront">Theme: Miami</option><option value="tampa">Theme: Tampa</option><option value="custom">Theme: Custom…</option></select>
+  <select id="themeSel" class="themesel" title="Color theme (saved in this browser only)"><option value="tampa">Theme: Tampa</option><option value="bayfront">Theme: Miami</option><option value="slate">Theme: Slate</option><option value="dark">Theme: Dark</option><option value="custom">Theme: Custom…</option></select>
   <span class="shield" title="A Content-Security-Policy in this file blocks every network request. Nothing you load leaves this browser.">🔒 Offline only</span>
   <span class="sp"></span>
   <button class="ghost" id="btnDemo">▶ Try the demo</button>
@@ -968,9 +980,9 @@ $('#themeSel').onchange=e=>{let v=e.target.value;if(v==='custom'){const c=prompt
 (function setupFromLink(){try{const q=new URLSearchParams(location.search);let ch=false;
  const f=q.get('firm');if(f){CFG.firm=f.trim().slice(0,60);ch=true;}
  const c=q.get('color');if(c&&/^#?[0-9a-f]{6}$/i.test(c.trim())){CFG.color=(c.trim()[0]==='#'?'':'#')+c.trim();CFG.theme='custom';ch=true;}
- const t=q.get('theme');if(t&&['slate','bayfront','tampa','custom'].includes(t)){CFG.theme=t;ch=true;}
+ const t=q.get('theme');if(t&&['slate','bayfront','tampa','dark','custom'].includes(t)){CFG.theme=t;ch=true;}
  if(ch){saveCfg();history.replaceState(null,'',location.pathname);setTimeout(()=>toast('Setup applied and saved on this computer'),300);}}catch(e){}})();
-function applyTheme(){const t=CFG.theme||(CFG.color?'custom':'slate');document.body.classList.toggle('th-bayfront',t==='bayfront');document.body.classList.toggle('th-tampa',t==='tampa');const sel=$('#themeSel');if(sel)sel.value=t;const r=document.documentElement.style;if(t==='custom'&&CFG.color){r.setProperty('--navy',CFG.color);r.setProperty('--navy2','color-mix(in srgb, '+CFG.color+' 82%, white)');}else{r.removeProperty('--navy');r.removeProperty('--navy2');}}
+function applyTheme(){const t=CFG.theme||(CFG.color?'custom':'slate');document.body.classList.toggle('th-bayfront',t==='bayfront');document.body.classList.toggle('th-tampa',t==='tampa');document.body.classList.toggle('th-dark',t==='dark');const sel=$('#themeSel');if(sel)sel.value=t;const r=document.documentElement.style;if(t==='custom'&&CFG.color){r.setProperty('--navy',CFG.color);r.setProperty('--navy2','color-mix(in srgb, '+CFG.color+' 82%, white)');}else{r.removeProperty('--navy');r.removeProperty('--navy2');}}
 applyTheme();
 $('#btnMask').onclick=()=>{S.mask=!S.mask;render();};
 $('#btnDiag').onclick=openDiag;
